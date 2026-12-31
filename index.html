@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Happy New Year, my love</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Pacifico&family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--f,'Gaegu'),cursive;color:#4a1d3f;text-align:center;font-size:21px;background:var(--bg,linear-gradient(160deg,#ffd6e8,#e4d4ff)) fixed;overflow-x:hidden}
+section{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px 20px;position:relative;z-index:1}
+h1{font-size:clamp(44px,13vw,88px);line-height:1.1}h2{font-size:36px}
+button,select,input,textarea{font:inherit;font-size:18px;border:2px solid #4a1d3f;border-radius:18px;padding:8px 14px;background:#fff;color:#4a1d3f;max-width:100%}
+button{cursor:pointer;box-shadow:0 4px 0 #4a1d3f}button:active{transform:translateY(3px);box-shadow:none}
+#wall span{position:fixed;font-size:30px;opacity:.45;pointer-events:none;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-16px) rotate(12deg)}}
+.env{font-size:130px;border:0;background:none;box-shadow:none;animation:bob 3s infinite}
+.ph{position:relative;width:min(78vw,340px)}
+.ph img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.ph b{position:absolute;right:-18px;bottom:-14px;font-size:64px;transform:rotate(-12deg)}
+.s0{background:#fff;padding:12px 12px 56px;transform:rotate(-3deg);box-shadow:0 14px 30px #0003}
+.s1 img{border-radius:999px 999px 20px 20px;border:8px solid #fff}
+.s2 img{border-radius:50%;aspect-ratio:1;border:8px dashed #fff}
+.s3 img{aspect-ratio:1;clip-path:polygon(50% 100%,8% 62%,0 35%,7% 12%,27% 3%,50% 18%,73% 3%,93% 12%,100% 35%,92% 62%)}
+.s4{background:#fff;padding:10px;transform:rotate(3deg);border-radius:14px}.s4:before{content:"";position:absolute;top:-12px;left:35%;width:30%;height:28px;background:#ff9ec4aa;z-index:1}
+.letter{background:#fffc;border-radius:8px;padding:30px 24px;max-width:460px;white-space:pre-wrap;font-size:24px}
+.ipod{width:240px;padding:16px;border-radius:34px;background:linear-gradient(135deg,#fff,#f5a9cb 55%,#c97aa8);transform:perspective(800px) rotateY(-16deg) rotateX(7deg);box-shadow:12px 16px 0 #8d4573,20px 30px 40px #0005}
+.scr{height:170px;border:5px solid #333;border-radius:10px;background:#222;overflow:hidden}.scr img{width:100%;height:100%;object-fit:cover}
+.wheel{width:160px;height:160px;margin:18px auto 4px;border-radius:50%;background:#fff;position:relative;box-shadow:inset 0 0 12px #0003}
+.wheel button{position:absolute;box-shadow:none;border:0;background:none;font-size:24px}
+iframe{width:min(90vw,340px);border:0;border-radius:14px}
+#ed{background:#fffe;margin:20px 12px 90px;padding:20px;border-radius:24px;position:relative;z-index:2;display:flex;flex-direction:column;gap:12px}
+#ed textarea{min-height:120px}#list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#list div{width:100px}#list img{width:100px;height:100px;object-fit:cover;border-radius:12px}#list button{font-size:14px;padding:3px 6px;margin:2px}
+.pop{position:fixed;z-index:9;pointer-events:none;font-size:30px;animation:fly 1.6s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="wall"></div><main id="story"></main><div id="ed" hidden></div>
+<script src="data.js"></script>
+<script>
+const BG=['linear-gradient(160deg,#ffd6e8,#e4d4ff)','linear-gradient(160deg,#ffe0c7,#ff9eb5)','linear-gradient(160deg,#cdeaff,#ffd1ec)','linear-gradient(160deg,#fff1b8,#ffc2d4)','linear-gradient(160deg,#c9f2df,#d9ccff)'];
+const BGN=['Cotton candy','Sunset date','Sky and blush','Honey kiss','Mint lilac'];
+const WALL=['💗✨🌸','💋💞🌹','🐻🐰🎀','🎆🥂⭐','🍓🧸💌'];
+const ST=['💋','🥰','🌸','🎀','🧸','💞','✨',''],SN=['Polaroid','Arch','Circle','Heart','Taped'];
+const gid=new URLSearchParams(location.search).get('g');
+const edit=!gid&&(location.search.includes('edit')||!window.GIFT);
+let G=Object.assign({her:'My love',from:'Rocky',msg:'Another year, and you are still my favourite part of it.\n\nThank you for every laugh, every late night and every hug. I want all of next year with you too.',bg:0,wall:0,font:'Gaegu',fontData:'',song:'',audio:'',photos:[]},window.GIFT||{});
+const $=s=>document.querySelector(s),E=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+let cur=0,playing=false,au,frame;
+function look(){
+ document.body.style.setProperty('--bg',BG[G.bg]);
+ let f=G.font;
+ if(G.fontData){f='MyFont';new FontFace(f,`url(${G.fontData})`).load().then(x=>document.fonts.add(x)).catch(()=>alert('That font file did not load. Try a .ttf or .woff2 file.'))}
+ else{let l=$('#gf')||document.head.appendChild(E('link',{id:'gf',rel:'stylesheet'}));l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(f).replace(/%20/g,'+')+'&display=swap'}
+ document.body.style.setProperty('--f',`'${f}'`);
+ const w=[...WALL[G.wall]];$('#wall').replaceChildren(...Array.from({length:18},(_,i)=>E('span',{textContent:w[i%w.length],style:`left:${(i%3)*38+(i*7)%18}%;top:${(i*17)%95}%;animation-delay:-${i*.7}s`})))
+}
+function burst(){for(let i=0;i<24;i++){const p=E('i',{className:'pop',textContent:['💗','✨','🎆','💋','🌸'][i%5]});p.style.cssText=`left:50%;top:50%;--x:${Math.random()*360-180}px;--y:${Math.random()*500-250}px`;document.body.append(p);setTimeout(()=>p.remove(),1600)}}
+function shot(){const i=$('#scr');if(i&&G.photos.length)i.src=G.photos[cur%G.photos.length].src}
+function play(on){
+ playing=on;const box=$('#player');box.replaceChildren();au&&au.pause();
+ if(!on)return;
+ const y=G.song.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/),s=G.song.match(/spotify\.com\/(?:intl-\w+\/)?(track|album|playlist)\/(\w+)/);
+ if(G.audio){au=au&&au.src===G.audio?au:E('audio',{src:G.audio,loop:true});au.play()}
+ else if(y)box.append(E('iframe',{src:`https://www.youtube.com/embed/${y[1]}?autoplay=1&playsinline=1&loop=1&playlist=${y[1]}`,height:200,allow:'autoplay; encrypted-media'}));
+ else if(s)box.append(E('iframe',{src:`https://open.spotify.com/embed/${s[1]}/${s[2]}`,height:152,allow:'autoplay; encrypted-media'}));
+ else box.textContent='No song added yet'
+}
+setInterval(()=>{if(playing){cur++;shot()}},3000);
+function story(){
+ au&&au.pause();playing=false;
+ const S=(...k)=>E('section',{},...k),H=(t,x)=>E(t,{textContent:x});
+ const open=E('button',{className:'env',textContent:'💌',ariaLabel:'Open your letter',onclick:()=>{burst();$('#two').scrollIntoView({behavior:'smooth'})}});
+ const two=S(H('h1','Happy New Year 2027'),H('h2',G.her+', this one is for you 💗'));two.id='two';
+ const btn=(t,s,l,fn)=>E('button',{textContent:t,style:s,ariaLabel:l,onclick:fn});
+ const pod=E('div',{className:'ipod'},E('div',{className:'scr'},E('img',{id:'scr',alt:''})),E('div',{className:'wheel'},
+  btn('⏯️','left:55px;top:55px','Play or pause',()=>play(!playing)),btn('⏮️','left:2px;top:55px','Previous photo',()=>{cur=(cur+G.photos.length-1)%(G.photos.length||1);shot()}),btn('⏭️','right:2px;top:55px','Next photo',()=>{cur++;shot()}),btn('🎵','left:55px;top:2px','Play song',()=>play(true))));
+ $('#story').replaceChildren(S(H('h2','A little something for '+G.her),open,H('p','Tap the envelope')),two,
+  ...G.photos.map(p=>S(E('div',{className:'ph s'+p.s},E('img',{src:p.src,alt:'Our photo'}),H('b',ST[p.k])),...(p.c?[H('h2',p.c)]:[]))),
+  S(H('h2','Our song'),pod,E('div',{id:'player'})),
+  S(E('div',{className:'letter',textContent:G.msg+'\n\nYours, '+G.from+' 💋'}),E('button',{textContent:'Send a kiss 💋',onclick:burst})));
+ shot()
+}
+const db=new Promise(r=>{const q=indexedDB.open('ny',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)});
+async function save(){const d=await db;d&&d.transaction('s','readwrite').objectStore('s').put(G,'g')}
+const change=()=>{save();look();story()};
+const read=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+async function shrink(f){const i=new Image();i.src=await read(f);await i.decode();const k=Math.min(1,1100/Math.max(i.width,i.height)),c=E('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}
+function editor(){
+ const L=(t,el)=>E('label',{},t+' ',el);
+ const text=(k,t,tag='input')=>L(t,E(tag,{value:G[k],onchange:e=>{G[k]=e.target.value;change()}}));
+ const pick=(k,t,names)=>{const s=E('select',{onchange:e=>{G[k]=+e.target.value;change()}},...names.map((n,i)=>E('option',{value:i,textContent:n})));s.value=G[k];return L(t,s)};
+ const file=(t,accept,fn,multiple=false)=>L(t,E('input',{type:'file',accept,multiple,onchange:async e=>{try{await fn([...e.target.files])}catch{alert('Could not read that file. Try a JPG or PNG photo.')}change();editor()}}));
+ const font=E('input',{value:G.font,onchange:e=>{G.font=e.target.value.trim()||'Gaegu';G.fontData='';change()}});font.setAttribute('list','fonts');
+ const list=E('div',{id:'list'},...G.photos.map((p,n)=>{const b=(t,fn)=>E('button',{textContent:t,onclick:()=>{fn();change();editor()}});
+  return E('div',{},E('img',{src:p.src,alt:''}),b(SN[p.s],()=>p.s=(p.s+1)%5),b('Sticker '+ST[p.k],()=>p.k=(p.k+1)%ST.length),b('⭐ First',()=>G.photos.unshift(...G.photos.splice(n,1))),b('Caption',()=>p.c=prompt('Caption',p.c||'')||''),b('Remove',()=>G.photos.splice(n,1)))}));
+ $('#ed').replaceChildren(E('h2',{textContent:'Make it yours'}),
+  file('Add photos','image/*',async fs=>{for(const f of fs)G.photos.push({src:await shrink(f),s:G.photos.length%5,k:G.photos.length%7})},true),list,
+  text('her','Their name'),text('from','Your name'),text('msg','Your letter','textarea'),
+  pick('bg','Colours',BGN),pick('wall','Sticker wall',WALL),
+  L('Font (any Google Fonts name)',font),E('datalist',{id:'fonts'},...['Gaegu','Pacifico','Caveat','Dancing Script','Quicksand','Sacramento','Indie Flower'].map(v=>E('option',{value:v}))),
+  file('Or your own font file','.ttf,.otf,.woff,.woff2',async f=>{if(f[0]&&f[0].size<3e6)G.fontData=await read(f[0])}),
+  text('song','YouTube or Spotify link'),
+  file('Or a song file (under 3 MB)','audio/*',async f=>{if(!f[0])return;if(f[0].size>3e6)return alert('That song is over 3 MB. Pick a smaller one.');G.audio=await read(f[0])}),
+  E('button',{textContent:'Remove song file',onclick:()=>{G.audio='';change()}}),
+  E('button',{textContent:'Create her link 💌',onclick:e=>share(e.target)}),E('div',{id:'out'}))
+}
+async function send(body){const r=await fetch('/api/gift',{method:'POST',body:JSON.stringify(body)}),j=await r.json().catch(()=>({error:r.status===413?'A file is too big':'Server error '+r.status}));if(!r.ok)throw Error(j.error);return j}
+async function share(b){
+ const key=prompt('Your secret password (EDIT_KEY)');if(!key)return;b.disabled=true;
+ try{
+  const g=structuredClone(G),up=async d=>d&&d.startsWith('data:')?(await send({key,data:d})).url:d;
+  for(const [n,p] of g.photos.entries()){b.textContent=`Saving photo ${n+1} of ${g.photos.length}`;p.src=await up(p.src)}
+  b.textContent='Saving song and letter';g.audio=await up(g.audio);g.fontData=await up(g.fontData);
+  const link=location.origin+location.pathname+'?g='+(await send({key,gift:g})).id;
+  $('#out').replaceChildren(E('input',{value:link,readOnly:true}),E('button',{textContent:'Share link',onclick:()=>navigator.share?navigator.share({url:link}).catch(()=>{}):navigator.clipboard.writeText(link).then(()=>alert('Link copied'))}),E('a',{href:link,target:'_blank',textContent:' Preview'}))
+ }catch(x){alert('Could not create the link: '+x.message)}
+ b.disabled=false;b.textContent='Create her link 💌'
+}
+(async()=>{if(gid){const r=await fetch('/api/gift?id='+encodeURIComponent(gid));if(!r.ok){$('#story').textContent='This link could not be opened. Ask for a new one.';return}G=await r.json()}if(edit){const d=await db;if(d)await new Promise(r=>{const q=d.transaction('s').objectStore('s').get('g');q.onsuccess=()=>{q.result&&(G=q.result);r()};q.onerror=r});$('#ed').hidden=false;editor()}look();story()})();
+</script></body></html>
